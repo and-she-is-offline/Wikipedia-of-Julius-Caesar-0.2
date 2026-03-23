@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Julius Caesar - Wikipedia</title>
+    <style>
+        :root {
+            --neon-pink: #ff00ff;
+            --neon-blue: #00f2ff;
+            --admin-gold: #ffd700;
+            --bg-dark: #050505;
+        }
+
+        body { font-family: sans-serif; background-color: #f6f6f6; margin: 0; transition: 0.3s; }
+        
+        /* WIKIPEDIA FACADE */
+        #wiki-page { max-width: 900px; margin: 50px auto; background: #fff; padding: 40px; border: 1px solid #a2a9b1; line-height: 1.6; }
+        .secret-trigger { cursor: pointer; color: inherit; text-decoration: none; font-weight: bold; }
+
+        /* THE TEA PIT */
+        #tea-pit { 
+            display: none; 
+            background: var(--bg-dark); 
+            color: var(--neon-pink); 
+            min-height: 100vh; 
+            flex-direction: column;
+            align-items: center;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+        }
+
+        .glitch { font-size: 4rem; font-weight: bold; text-transform: uppercase; animation: glitch 1s infinite; margin-bottom: 20px; }
+        @keyframes glitch {
+            0% { text-shadow: 3px 3px var(--neon-blue); }
+            50% { text-shadow: -3px -3px var(--neon-pink); }
+            100% { text-shadow: 3px 3px var(--neon-blue); }
+        }
+
+        /* UI ELEMENTS */
+        .container { width: 90%; max-width: 1000px; }
+        .search-bar { width: 100%; padding: 15px; background: #111; border: 2px solid var(--neon-blue); color: var(--neon-blue); margin-bottom: 20px; font-size: 1.2rem; }
+        
+        .tea-post { 
+            background: #111; border-left: 6px solid var(--neon-pink); 
+            padding: 20px; margin-bottom: 15px; font-size: 1.1rem;
+            box-shadow: 0 0 10px rgba(255, 0, 255, 0.1);
+        }
+        .verified { border: 3px solid var(--admin-gold) !important; box-shadow: 0 0 20px var(--admin-gold); }
+
+        /* GIANT ADMIN PANEL */
+        #admin-panel { 
+            display: none; 
+            background: #000; 
+            border: 4px solid var(--neon-blue); 
+            padding: 40px; 
+            margin-top: 30px; 
+            width: 100%; 
+            box-sizing: border-box;
+            box-shadow: 0 0 50px rgba(0, 242, 255, 0.3);
+        }
+        .admin-header { color: var(--neon-blue); font-size: 2.5rem; margin-bottom: 20px; text-decoration: underline; }
+        .console-input { 
+            width: 100%; background: #111; border: 2px solid var(--neon-blue); 
+            color: var(--neon-blue); font-family: 'Courier New'; font-size: 1.5rem; 
+            padding: 15px; outline: none; margin-top: 20px;
+        }
+
+        /* BUTTONS */
+        .btn { cursor: pointer; background: var(--neon-pink); color: #000; border: none; padding: 15px 25px; font-weight: bold; font-size: 1rem; text-transform: uppercase; margin: 10px 5px; }
+        .btn-share { background: var(--neon-blue); }
+        .panic-btn { position: fixed; bottom: 20px; right: 20px; background: #ff0000; color: white; border: none; padding: 20px; cursor: pointer; font-weight: bold; z-index: 1000; }
+        
+        .identity-display { color: var(--neon-blue); font-size: 1.2rem; margin-bottom: 10px; border: 1px solid var(--neon-blue); padding: 5px 15px; display: inline-block; }
+    </style>
+</head>
+<body>
+
+    <div id="wiki-page">
+        <h1 style="font-family: serif; font-size: 2.5rem; border-bottom: 1px solid #aaa;">
+            <span class="secret-trigger" onclick="enterThePit()">Julius</span> Caesar
+        </h1>
+        <p>Gaius Julius Caesar was a Roman general and statesman who played a critical role in the events that led to the demise of the Roman Republic and the rise of the Roman Empire.</p>
+        <p>In 60 BC, Caesar, Crassus and Pompey formed the First Triumvirate, a political alliance that dominated Roman politics for several years...</p>
+    </div>
+
+    <div id="tea-pit">
+        <button class="panic-btn" onclick="panic()">PANIC (ESC)</button>
+        <div class="glitch">THE TEA PIT</div>
+        
+        <div class="container">
+            <div id="user-identity" class="identity-display">ID: LOADING...</div>
+            
+            <input type="text" class="search-bar" placeholder="SEARCH DRAMA..." id="search">
+            
+            <div style="background: #111; padding: 25px; border: 1px solid var(--neon-pink); margin-bottom: 20px;">
+                <textarea id="teaInput" style="width:100%; height:100px; background:#000; color:#fff; border:1px solid #444; font-size: 1.1rem; padding:10px;" placeholder="Spill the tea here..."></textarea>
+                <button class="btn" onclick="postTea()">PUBLISH POST</button>
+                <button class="btn btn-share" onclick="copyPitLink()">COPY SHARE LINK</button>
+            </div>
+
+            <div id="feed">
+                <div class="tea-post"><strong>SYSTEM:</strong> Welcome to the Pit. Stay anonymous.</div>
+            </div>
+
+            <button style="background:none; color:#333; border:none; margin-top:50px; cursor:pointer;" onclick="adminLogin()">[ ADMIN LOGIN ]</button>
+
+            <div id="admin-panel">
+                <div class="admin-header">MIA'S COMMAND CENTER</div>
+                <div style="color: #00f2ff; margin-bottom: 20px; font-size: 1.1rem;">
+                    COMMANDS AVAILABLE:<br>
+                    > /announce [text] - Send global alert<br>
+                    > /verify - Highlight latest tea in GOLD<br>
+                    > /clear - Wipe the feed clean<br>
+                    > /panic - Instant Wikipedia reset
+                </div>
+                <input type="text" class="console-input" id="adminCmd" placeholder="Type command and hit Enter..." onkeydown="if(event.key==='Enter') executeAdminCmd()">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isAdmin = false;
+        const identities = ["VULCAN_7", "SIREN_X", "GHOST_ROOT", "SHADOW_WALKER", "CYBER_PUNK"];
+        let randomID = identities[Math.floor(Math.random() * identities.length)] + "_" + Math.floor(Math.random()*999);
+
+        // Update ID display
+        function updateID() {
+            document.getElementById('user-identity').innerText = isAdmin ? "ID: [ADM!N]" : "ID: " + randomID;
+        }
+        updateID();
+
+        function enterThePit() {
+            if(prompt("ACCESS KEY:") === "XOX0") {
+                document.getElementById('wiki-page').style.display = 'none';
+                document.getElementById('tea-pit').style.display = 'flex';
+                document.body.style.backgroundColor = "#050505";
+            }
+        }
+
+        function adminLogin() {
+            if(prompt("ADMIN PASS:") === "MIA") {
+                isAdmin = true;
+                document.getElementById('admin-panel').style.display = 'block';
+                updateID();
+                alert("WELCOME BACK, MIA.");
+                window.scrollTo(0, document.body.scrollHeight);
+            }
+        }
+
+        function panic() {
+            location.reload(); // Hard reset to Wikipedia
+        }
+
+        window.onkeydown = function(e) { if(e.key === "Escape") panic(); };
+
+        function postTea() {
+            const val = document.getElementById('teaInput').value;
+            if(!val) return;
+            const post = document.createElement('div');
+            post.className = 'tea-post';
+            const currentID = isAdmin ? "[ADM!N]" : randomID;
+            post.innerHTML = `<strong>${currentID}:</strong> ${val}`;
+            document.getElementById('feed').prepend(post);
+            document.getElementById('teaInput').value = "";
+        }
+
+        // Search Bar
+        document.getElementById('search').addEventListener('input', function(e) {
+            const term = e.target.value.toLowerCase();
+            document.querySelectorAll('.tea-post').forEach(p => {
+                p.style.display = p.innerText.toLowerCase().includes(term) ? 'block' : 'none';
+            });
+        });
+
+        // ADMIN CONSOLE COMMANDS
+        function executeAdminCmd() {
+            const input = document.getElementById('adminCmd');
+            const cmd = input.value;
+            const feed = document.getElementById('feed');
+
+            if(cmd.startsWith('/announce ')) {
+                const msg = cmd.replace('/announce ', '');
+                feed.insertAdjacentHTML('afterbegin', `<div style="border:3px solid var(--neon-blue); padding:20px; color:var(--neon-blue); margin-bottom:15px; font-weight:bold; font-size:1.5rem; text-align:center;">⚠️ ${msg} ⚠️</div>`);
+            } 
+            else if(cmd === '/verify') {
+                const last = feed.querySelector('.tea-post');
+                if(last) last.classList.add('verified');
+            }
+            else if(cmd === '/clear') {
+                feed.innerHTML = "";
+            }
+            else if(cmd === '/panic') {
+                panic();
+            }
+
+            input.value = "";
+        }
+
+        // SHARE FEATURE
+        function copyPitLink() {
+            const dummyUrl = window.location.href;
+            navigator.clipboard.writeText(dummyUrl);
+            alert("LINK COPIED! (Note: Since this is a local file, friends need the actual .html file to see it!)");
+        }
+    </script>
+</body>
+</html>
